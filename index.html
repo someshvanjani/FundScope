@@ -7,6 +7,32 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
+/* SMARTPHONE OPTIMIZATION */
+@media (max-width: 600px) {
+  .header { padding: 0 16px; height: 50px; }
+  .logo-text { font-size: 16px; }
+  
+  .main { padding: 16px; }
+  
+  /* Stack all grids into 1 column */
+  .grid-2, .grid-3, .grid-4 { 
+    grid-template-columns: 1fr !important; 
+    gap: 12px; 
+  }
+
+  /* Make tables scrollable horizontally without breaking layout */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Adjust metric values for smaller screens */
+  .metric-value { font-size: 18px; }
+  
+  /* Adjust button padding */
+  button { padding: 8px 12px; font-size: 12px; }
+}
+
 :root {
   --bg: #0a0d14;
   --bg2: #0f1420;
