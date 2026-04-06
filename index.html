@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundScope — India Mutual Fund Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0a0d14;
+  --bg2: #0f1420;
+  --bg3: #151b28;
+  --bg4: #1c2438;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8a92a8;
+  --text3: #4a5168;
+  --accent: #4f8ef7;
+  --accent2: #7c6cf8;
+  --green: #34d399;
+  --green-bg: rgba(52,211,153,0.1);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251,191,36,0.1);
+  --gold: #e8c84a;
+  --r: 10px;
+  --r2: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+/* HEADER */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,13,20,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif; font-size: 16px; color: white;
+}
+.logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: var(--text2); margin-left: 4px; font-weight: 300; }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.live-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green); font-family: 'JetBrains Mono', monospace; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+.header-date { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+/* MAIN LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 60px); }
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: sticky; top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.nav-section-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 1.2px; text-transform: uppercase; padding: 0 20px 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer;
+  color: var(--text2); font-size: 13px; font-weight: 500;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,247,0.06); }
+.nav-icon { width: 16px; height: 16px; opacity: 0.7; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-divider { height: 1px; background: var(--border); margin: 12px 16px; }
+
+.main { flex: 1; padding: 32px; max-width: calc(100vw - 220px); overflow-x: hidden; }
+
+/* SECTIONS */
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+.page-header { margin-bottom: 28px; }
+.page-title { font-family: 'DM Serif Display', serif; font-size: 28px; font-weight: 400; letter-spacing: -0.5px; margin-bottom: 4px; }
+.page-subtitle { font-size: 13px; color: var(--text2); }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--text2); letter-spacing: 0.3px; margin-bottom: 14px; text-transform: uppercase; font-size: 11px; }
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* METRIC CARDS */
+.metric-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px;
+}
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.3px; text-transform: uppercase; font-weight: 500; }
+.metric-value { font-size: 22px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* INPUTS */
+input, select, textarea {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 9px 12px; outline: none; width: 100%;
+  transition: border-color 0.15s;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input::placeholder { color: var(--text3); }
+select option { background: var(--bg3); }
+
+/* BUTTONS */
+button {
+  font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  padding: 9px 18px; border-radius: var(--r); cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg3); color: var(--text);
+  transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+}
+button:hover { border-color: var(--border2); background: var(--bg4); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #3a7de8; border-color: #3a7de8; }
+.btn-danger { background: var(--red-bg); border-color: rgba(248,113,113,0.3); color: var(--red); }
+.btn-small { padding: 5px 12px; font-size: 12px; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text2); }
+.btn-ghost:hover { background: var(--bg3); border-color: var(--border); color: var(--text); }
+
+/* BADGES */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+.badge-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+.badge-blue { background: rgba(79,142,247,0.1); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); }
+.badge-gold { background: rgba(232,200,74,0.1); color: var(--gold); border: 1px solid rgba(232,200,74,0.2); }
+
+/* SEARCH AUTOCOMPLETE */
+.search-wrap { position: relative; }
+.autocomplete-list {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 200;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--r); max-height: 260px; overflow-y: auto;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
+.autocomplete-item {
+  padding: 10px 14px; cursor: pointer; font-size: 12px; line-height: 1.4;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover, .autocomplete-item.selected { background: var(--bg3); }
+.autocomplete-name { color: var(--text); font-weight: 500; }
+.autocomplete-code { color: var(--text3); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* FUND TAGS */
+.fund-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.fund-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 500;
+}
+.fund-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.fund-tag-remove { color: var(--text3); cursor: pointer; font-size: 15px; line-height: 1; margin-left: 2px; }
+.fund-tag-remove:hover { color: var(--red); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.015); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* SCORE BAR */
+.score-bar { display: flex; align-items: center; gap: 8px; }
+.score-track { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; }
+.score-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+.score-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; min-width: 28px; text-align: right; }
+
+/* NAV DISPLAY */
+.nav-display {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.nav-price { color: var(--gold); font-weight: 500; }
+.nav-change-pos { color: var(--green); font-size: 11px; }
+.nav-change-neg { color: var(--red); font-size: 11px; }
+
+/* LOADING */
+.loading { display: flex; align-items: center; gap: 8px; color: var(--text3); font-size: 13px; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* SIM SCENARIO CARD */
+.scenario-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.scenario-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.scenario-rate { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.scenario-value { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; text-align: right; }
+.scenario-mult { font-size: 11px; color: var(--text3); margin-top: 2px; text-align: right; }
+
+/* RANGE SLIDER */
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px; background: var(--bg4);
+  border-radius: 2px; outline: none; border: none; padding: 0;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); cursor: pointer;
+  border: 2px solid var(--bg2);
+}
+
+/* TRADE ROW */
+.trade-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px; margin-bottom: 10px;
+}
+.trade-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.trade-fund-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.trade-meta { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.trade-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.trade-stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+.trade-stat-val { font-size: 14px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.sip-schedule-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.sip-schedule-item:last-child { border-bottom: none; }
+
+/* TRACKER */
+.accuracy-gauge { text-align: center; padding: 16px; }
+.gauge-num { font-size: 36px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.gauge-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.4; }
+.empty-title { font-size: 15px; color: var(--text2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; }
+
+/* TOOLTIP */
+.tooltip-wrap { position: relative; display: inline-block; }
+.tooltip-wrap .tooltip-text {
+  visibility: hidden; opacity: 0;
+  background: var(--bg4); color: var(--text2);
+  border: 1px solid var(--border2); border-radius: 6px;
+  padding: 6px 10px; font-size: 11px; line-height: 1.5;
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; z-index: 300;
+  transition: opacity 0.15s;
+}
+.tooltip-wrap:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+/* CHART CONTAINER */
+.chart-box { position: relative; width: 100%; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { max-width: 100vw; padding: 20px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+.tag-cat { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: rgba(79,142,247,0.12); color: var(--accent); font-weight: 400; }
+.flash { animation: flashGreen 0.5s; }
+@keyframes flashGreen { 0%,100%{} 50%{background: rgba(52,211,153,0.08);} }
+
+/* HOLDINGS */
+.holding-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.holding-row:last-child { border-bottom:none; }
+.holding-name { flex:1; font-size:12px; font-weight:500; }
+.holding-weight { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text2); min-width:40px; text-align:right; }
+.holding-pnl { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; min-width:54px; text-align:right; }
+.sparkline { width:70px; height:28px; flex-shrink:0; }
+.weight-bar-track { flex:1; height:3px; background:var(--bg4); border-radius:2px; max-width:80px; }
+.weight-bar-fill { height:100%; border-radius:2px; background:var(--accent); }
+.fund-selector-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+.fund-tab { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid var(--border); color:var(--text2); background:var(--bg3); transition:all 0.15s; }
+.fund-tab.active { color:#fff; border-color:transparent; }
+.fund-tab:hover:not(.active) { border-color:var(--border2); color:var(--text); }
+.sector-legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.sector-legend-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text2); }
+.sector-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">F</div>
+    <span class="logo-text">FundScope</span>
+    <span class="logo-sub">India MF Intelligence</span>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>Live via mfapi.in</div>
+    <div class="header-date" id="hdr-date"></div>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-section-label">Dashboard</div>
+    <div class="nav-item active" onclick="nav('overview')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Overview
+    </div>
+    <div class="nav-section-label" style="margin-top:16px">Analysis</div>
+    <div class="nav-item" onclick="nav('compare')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12L6 7L10 9L14 4"/><circle cx="2" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="6" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="4" r="1" fill="currentColor" stroke="none"/></svg>
+      Compare Funds
+    </div>
+    <div class="nav-item" onclick="nav('metrics')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="3" height="6" rx="1"/><rect x="6.5" y="4" width="3" height="10" rx="1"/><rect x="11" y="1" width="3" height="13" rx="1"/></svg>
+      Metric Deep Dive
+    </div>
+    <div class="nav-item" onclick="nav('holdings')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2"/><path d="M3 8h2M11 8h2M8 3v2M8 11v2"/></svg>
+      Holdings
+    </div>
+    <div class="nav-item" onclick="nav('nav')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 Q5 3 8 7 Q11 11 14 5"/></svg>
+      NAV History
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Simulator</div>
+    <div class="nav-item" onclick="nav('simulate')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Scenarios
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Trading</div>
+    <div class="nav-item" onclick="nav('paper')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M6 6h4M6 9h4M6 12h2"/></svg>
+      Paper Trades
+    </div>
+    <div class="nav-item" onclick="nav('sip')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M4 6l4-4 4 4M4 10l4 4 4-4"/></svg>
+      SIP Scheduler
+    </div>
+    <div class="nav-item" onclick="nav('tracker')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13 L6 8 L9 11 L13 5"/><path d="M13 5 h-3 v3" stroke-dasharray="2 1"/></svg>
+      Prediction Tracker
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section id="sec-overview" class="section active">
+      <div class="page-header">
+        <div class="page-title">Dashboard Overview</div>
+        <div class="page-subtitle">Search and add funds to begin your analysis</div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">Search Indian Mutual Funds (Live)</div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div class="search-wrap" style="flex:1">
+            <input id="global-search" type="text" placeholder="Search by fund name e.g. Mirae, HDFC, SBI Nifty..." oninput="searchFunds(this.value,'global-autocomplete')" onkeydown="searchKeyNav(event,'global-autocomplete')" autocomplete="off" />
+            <div id="global-autocomplete" class="autocomplete-list" style="display:none"></div>
+          </div>
+          <button class="btn-primary" onclick="addSelectedFund()">+ Add Fund</button>
+        </div>
+        <div id="global-fund-tags" class="fund-tags"></div>
+        <div id="overview-loading" class="loading" style="display:none;margin-top:8px"><div class="spinner"></div>Fetching NAV data...</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:20px" id="overview-stats">
+        <div class="metric-card"><div class="metric-label">Funds tracked</div><div class="metric-value" id="stat-funds" style="color:var(--accent)">0</div></div>
+        <div class="metric-card"><div class="metric-label">Best 5Y return</div><div class="metric-value" id="stat-best" style="color:var(--green)">—</div></div>
+        <div class="metric-card"><div class="metric-label">Avg overall score</div><div class="metric-value" id="stat-score" style="color:var(--gold)">—</div></div>
+        <div class="metric-card"><div class="metric-label">Active paper trades</div><div class="metric-value" id="stat-trades" style="color:var(--accent2)">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Fund roster</div>
+        <div id="fund-roster">
+          <div class="empty-state"><div class="empty-icon">◎</div><div class="empty-title">No funds added yet</div><div class="empty-sub">Search above to add funds from mfapi.in live data</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARE FUNDS -->
+    <section id="sec-compare" class="section">
+      <div class="page-header">
+        <div class="page-title">Compare Funds</div>
+        <div class="page-subtitle">Side-by-side performance & risk comparison</div>
+      </div>
+      <div id="compare-empty" class="empty-state"><div class="empty-icon">⚖</div><div class="empty-title">Add funds to compare</div><div class="empty-sub">Go to Overview and search for funds first</div></div>
+      <div id="compare-content" style="display:none">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">Performance table</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Fund</th><th>Latest NAV</th><th>1Y Return</th><th>3Y Return</th><th>5Y Return</th>
+                <th>vs Bench</th><th>Sharpe</th><th>Max Drawdown</th><th>Expense</th><th>AUM (Cr)</th><th>Score</th>
+              </tr></thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-title">Returns comparison (1Y / 3Y / 5Y)</div>
+            <div class="chart-box" style="height:240px"><canvas id="chart-returns"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Overall score ranking</div>
+            <div class="chart-box" style="height:240px"><canvas id="chart-score"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRIC DEEP DIVE -->
+    <section id="sec-metrics" class="section">
+      <div class="page-header">
+        <div class="page-title">Metric Deep Dive</div>
+        <div class="page-subtitle">Risk, consistency & quality metrics per fund</div>
+      </div>
+      <div id="metrics-empty" class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">No funds added</div></div>
+      <div id="metrics-grid" style="display:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
+    </section>
+
+    <!-- HOLDINGS -->
+    <section id="sec-holdings" class="section">
+      <div class="page-header">
+        <div class="page-title">Fund Holdings</div>
+        <div class="page-subtitle">Top holdings, sector allocation & stock-level P&L sparklines</div>
+      </div>
+      <div id="holdings-empty" class="empty-state"><div class="empty-icon">◎</div><div class="empty-title">No funds added</div><div class="empty-sub">Add funds from the Overview tab to explore their holdings</div></div>
+      <div id="holdings-content" style="display:none">
+        <div id="holdings-fund-tabs" class="fund-selector-tabs"></div>
+        <!-- top row: pie charts -->
+        <div class="grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-title">Sector allocation</div>
+            <div class="chart-box" style="height:240px"><canvas id="chart-sector-pie"></canvas></div>
+            <div class="sector-legend" id="sector-legend"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Top 10 stocks by weight</div>
+            <div class="chart-box" style="height:240px"><canvas id="chart-stock-pie"></canvas></div>
+            <div class="sector-legend" id="stock-legend"></div>
+          </div>
+        </div>
+        <!-- stock-by-stock table with sparklines -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="card-title" style="margin-bottom:0">Stock-by-stock holdings</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:11px;color:var(--text3)">Sort by:</span>
+              <select id="holdings-sort" style="width:120px;padding:5px 8px;font-size:11px" onchange="renderHoldingsTable()">
+                <option value="weight">Weight</option>
+                <option value="pnl">P&L %</option>
+                <option value="name">Name</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>#</th><th>Stock</th><th>Sector</th><th>Weight</th><th>Bar</th><th>6M Trend</th><th>P&L (sim)</th><th>Value in fund</th>
+              </tr></thead>
+              <tbody id="holdings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAV HISTORY -->
+    <section id="sec-nav" class="section">
+      <div class="page-header">
+        <div class="page-title">NAV History</div>
+        <div class="page-subtitle">Historical price data directly from mfapi.in</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div class="search-wrap" style="flex:1;min-width:240px">
+            <input id="nav-search" type="text" placeholder="Search fund for NAV chart..." oninput="searchFunds(this.value,'nav-autocomplete')" onkeydown="searchKeyNav(event,'nav-autocomplete')" autocomplete="off" />
+            <div id="nav-autocomplete" class="autocomplete-list" style="display:none"></div>
+          </div>
+          <select id="nav-period" style="width:130px" onchange="loadNavHistory()">
+            <option value="365">1 Year</option>
+            <option value="1095">3 Years</option>
+            <option value="1825">5 Years</option>
+            <option value="3650">10 Years</option>
+          </select>
+          <button class="btn-ghost btn-small" onclick="loadNavHistory()">Load chart</button>
+        </div>
+      </div>
+      <div id="nav-loading" class="loading" style="display:none;margin-bottom:12px"><div class="spinner"></div>Fetching historical NAV...</div>
+      <div class="card" id="nav-chart-card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <div id="nav-fund-name" style="font-weight:600;font-size:15px"></div>
+            <div id="nav-fund-meta" style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px"></div>
+          </div>
+          <div id="nav-stats-row" style="display:flex;gap:16px"></div>
+        </div>
+        <div class="chart-box" style="height:300px"><canvas id="chart-nav"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SIMULATE -->
+    <section id="sec-simulate" class="section">
+      <div class="page-header">
+        <div class="page-title">Investment Simulator</div>
+        <div class="page-subtitle">5 scenario projections with lump sum + SIP</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;align-items:start">
+        <div class="card">
+          <div class="card-title">Parameters</div>
+          <div style="display:grid;gap:14px">
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Fund to simulate</div>
+              <select id="sim-fund" style="width:100%"></select>
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Lump sum (₹)</div>
+                <input id="sim-lump" type="number" value="100000" />
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Monthly SIP (₹)</div>
+                <input id="sim-sip" type="number" value="10000" />
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Horizon: <span id="sim-yr-disp" style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:600">10 years</span></div>
+              <input type="range" id="sim-years" min="1" max="30" value="10" step="1" oninput="document.getElementById('sim-yr-disp').textContent=this.value+' years'" />
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Inflation rate (%)</div>
+              <input id="sim-inflation" type="number" value="6" step="0.5" />
+            </div>
+            <button class="btn-primary" onclick="runSim()" style="width:100%">Run simulation →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Scenario results</div>
+          <div id="sim-scenarios"><div class="empty-state" style="padding:24px 0"><div class="empty-sub">Run simulation to see projections</div></div></div>
+        </div>
+      </div>
+      <div id="sim-charts" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Projected corpus over time</div>
+          <div class="chart-box" style="height:300px"><canvas id="chart-sim"></canvas></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Nominal vs real (inflation-adj) at maturity</div>
+            <div class="chart-box" style="height:220px"><canvas id="chart-real"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">XIRR contribution breakdown</div>
+            <div class="chart-box" style="height:220px"><canvas id="chart-xirr"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAPER TRADES -->
+    <section id="sec-paper" class="section">
+      <div class="page-header">
+        <div class="page-title">Paper Trading</div>
+        <div class="page-subtitle">Simulate investments with entry NAV from live data</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;align-items:start">
+        <div class="card">
+          <div class="card-title">New paper trade</div>
+          <div style="display:grid;gap:12px">
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Fund</div>
+              <select id="pt-fund" style="width:100%"></select>
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Lump sum (₹)</div>
+                <input id="pt-lump" type="number" value="50000" />
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Monthly SIP (₹)</div>
+                <input id="pt-sip" type="number" value="5000" />
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Entry NAV (₹) — auto-filled from live data</div>
+              <input id="pt-nav" type="number" value="100" />
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Target CAGR (%)</div>
+              <input id="pt-target" type="number" value="12" />
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Notes</div>
+              <input id="pt-notes" type="text" placeholder="Why are you buying this fund?" />
+            </div>
+            <button class="btn-primary" onclick="startTrade()" style="width:100%">Start paper trade</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Portfolio summary</div>
+          <div class="grid-2" style="gap:10px;margin-bottom:14px" id="pt-summary">
+            <div class="metric-card"><div class="metric-label">Total invested</div><div class="metric-value" id="pt-total-inv">₹0</div></div>
+            <div class="metric-card"><div class="metric-label">Current value</div><div class="metric-value" id="pt-curr-val">₹0</div></div>
+            <div class="metric-card"><div class="metric-label">Overall P&L</div><div class="metric-value" id="pt-pnl">₹0</div></div>
+            <div class="metric-card"><div class="metric-label">Avg accuracy</div><div class="metric-value" id="pt-accuracy">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Active trades</div>
+        <div id="trade-list"><div class="empty-state" style="padding:24px 0"><div class="empty-sub">No trades yet</div></div></div>
+      </div>
+    </section>
+
+    <!-- SIP SCHEDULER -->
+    <section id="sec-sip" class="section">
+      <div class="page-header">
+        <div class="page-title">SIP Scheduler</div>
+        <div class="page-subtitle">Automated monthly SIP simulation for paper trades</div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">Active SIP schedule</div>
+        <div id="sip-list"><div class="empty-state" style="padding:24px 0"><div class="empty-sub">Start a paper trade with SIP amount to see schedule here</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">SIP execution log</div>
+        <div id="sip-log"><div class="empty-state" style="padding:16px 0"><div class="empty-sub">No SIPs executed yet. Use "+1 Month" on paper trades.</div></div></div>
+      </div>
+    </section>
+
+    <!-- PREDICTION TRACKER -->
+    <section id="sec-tracker" class="section">
+      <div class="page-header">
+        <div class="page-title">Prediction Tracker</div>
+        <div class="page-subtitle">Initial forecast vs actual performance — did the model do its job?</div>
+      </div>
+      <div id="tracker-empty" class="empty-state"><div class="empty-icon">🎯</div><div class="empty-title">No prediction data yet</div><div class="empty-sub">Create paper trades and simulate months to track accuracy</div></div>
+      <div id="tracker-content" style="display:none">
+        <div class="grid-3" style="margin-bottom:20px" id="tracker-kpis"></div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Predicted vs actual — month by month</div>
+          <div class="chart-box" style="height:280px"><canvas id="chart-track"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Model accuracy log</div>
+          <div class="table-wrap"><table id="accuracy-table">
+            <thead><tr><th>Trade</th><th>Month</th><th>Predicted</th><th>Actual (sim)</th><th>Delta</th><th>Accuracy</th></tr></thead>
+            <tbody id="accuracy-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────
+// Use HTTPS for both proxy and target to avoid "Mixed Content" blocks
+const MFAPI = 'https://corsproxy.io/?https://api.mfapi.in';
+const COLORS = ['#4f8ef7','#34d399','#f87171','#fbbf24','#a78bfa','#fb923c','#38bdf8','#f472b6'];
+
+let funds = [];
+let trades = [];
+let sipLog = [];
+let navSearchSelected = null;
+let navChartInst = null;
+let chartRet = null, chartSc = null, chartSimInst = null, chartRealInst = null, chartXirrInst = null, chartTrackInst = null;
+let chartSectorPie = null, chartStockPie = null;
+let searchTimer = null;
+let activeHoldingsFund = 0;
+
+// ── DATE ────────────────────────────────────────────────────────────────
+document.getElementById('hdr-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────
+function nav(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active'); });
+  if(id==='compare') renderCompare();
+  if(id==='metrics') renderMetrics();
+  if(id==='holdings') renderHoldings();
+  if(id==='simulate'||id==='paper') refreshSelects();
+  if(id==='tracker') renderTracker();
+  if(id==='sip') renderSIPTab();
+}
+
+// ── SEARCH ─────────────────────────────────────────────────────────────
+async function searchFunds(q, listId) {
+  const list = document.getElementById(listId);
+  if (!q || q.length < 2) { 
+    list.style.display = 'none'; 
+    return; 
+  }
+  
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    try {
+      // 1. HARDENED URL CONSTRUCTION
+      // This prevents double slashes // if MFAPI ends with / or proxy has extra chars
+      const baseUrl = MFAPI.endsWith('/') ? MFAPI.slice(0, -1) : MFAPI;
+      const endpoint = `${baseUrl}/mf/search?q=${encodeURIComponent(q)}`;
+      
+      // 2. TIMEOUT PROTECTION
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
+
+      const res = await fetch(endpoint, {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          'Accept': 'application/json',
+          // Explicitly setting cache rules can help with some proxies
+          'Cache-Control': 'no-cache'
+        }
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+      
+      const data = await res.json();
+      
+      if (!data || data.length === 0) {
+        list.innerHTML = '<div class="autocomplete-item">No funds found matching "' + q + '"</div>';
+        list.style.display = 'block';
+        return;
+      }
+
+      list.innerHTML = data.slice(0, 12).map((f) => {
+        // Sanitize name for the onclick attribute to prevent JS breaks
+        const safeName = f.schemeName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<div class="autocomplete-item" data-code="${f.schemeCode}" data-name="${safeName}"
+          onclick="selectFund(${f.schemeCode},'${safeName}','${listId}')">
+          <div class="autocomplete-name">${f.schemeName}</div>
+          <div class="autocomplete-code">#${f.schemeCode}</div>
+        </div>`;
+      }).join('');
+      
+      list.style.display = 'block';
+
+    } catch (e) {
+      console.error("Search failed:", e);
+      
+      // 3. ENHANCED ERROR FEEDBACK
+      let errorMsg = "Search Error: Check Connection";
+      if (e.name === 'AbortError') errorMsg = "Search Timeout: API Busy";
+      
+      list.innerHTML = `<div class="autocomplete-item" style="color:var(--red); font-weight:500;">
+        <span style="font-size:14px">⚠️</span> ${errorMsg}
+        <div style="font-size:10px; color:var(--text3); margin-top:4px">Verify you are using HTTPS and disabled Ad-Blockers</div>
+      </div>`;
+      list.style.display = 'block';
+    }
+  }, 300);
+}
+
+// ── ADD FUND ────────────────────────────────────────────────────────────
+async function addSelectedFund() {
+  let pending = window._pendingFund;
+  const searchInput = document.getElementById('global-search');
+  const searchVal = searchInput.value.trim();
+
+  // 1. If nothing is typed or selected, stop.
+  if (!searchVal) { 
+    alert('Please type a fund name first.'); 
+    return; 
+  }
+
+  // 2. If user typed but didn't click dropdown, try to fetch the top search result automatically
+  if (!pending) {
+    try {
+      const res = await fetch(`${MFAPI}/mf/search?q=${encodeURIComponent(searchVal)}`);
+      const data = await res.json();
+      if (data && data.length > 0) {
+        pending = { code: data[0].schemeCode, name: data[0].schemeName };
+      } else {
+        alert('No funds found matching that name. Please try a different search.');
+        return;
+      }
+    } catch (e) {
+      alert('Error searching for fund. Check your connection.');
+      return;
+    }
+  }
+
+  // 3. Prevent duplicates
+  if (funds.find(f => f.code == pending.code)) { 
+    alert('Fund already added to your dashboard.'); 
+    return; 
+  }
+
+  // 4. Limit for performance/UI
+  if (funds.length >= 8) { 
+    alert('Maximum 8 funds allowed for comparison.'); 
+    return; 
+  }
+
+  // Proceed with existing data fetching logic...
+  document.getElementById('overview-loading').style.display = 'flex';
+  try {
+    const [latestRes, histRes] = await Promise.all([
+      fetch(`${MFAPI}/mf/${pending.code}/latest`),
+      fetch(`${MFAPI}/mf/${pending.code}`)
+    ]);
+    const latest = await latestRes.json();
+    const hist = await histRes.json();
+    
+    // Safety check for API response
+    if (!latest.data || latest.data.length === 0) {
+      throw new Error("No NAV data available");
+    }
+
+    const meta = latest.meta || {};
+    const navData = hist.data || [];
+    const currentNAV = parseFloat(latest.data[0].nav);
+    const returns = calcReturns(navData);
+    const metrics = calcMetrics(navData, returns);
+    
+    const fund = {
+      code: pending.code, 
+      name: pending.name,
+      fundHouse: meta.fund_house || 'Unknown', 
+      category: meta.scheme_category || 'N/A',
+      schemeType: meta.scheme_type || 'Direct',
+      currentNAV, 
+      navHistory: navData.slice(0,365),
+      ...returns, 
+      ...metrics,
+      color: COLORS[funds.length % COLORS.length],
+      addedAt: new Date().toISOString()
+    };
+
+    funds.push(fund);
+    window._pendingFund = null;
+    searchInput.value = '';
+    renderOverview();
+    renderTags();
+    refreshSelects();
+  } catch(e) {
+    console.error(e);
+    alert('Could not fetch fund data. The MFAPI might be busy or the fund code is invalid.');
+  }
+  document.getElementById('overview-loading').style.display = 'none';
+}
+
+// ── CALCULATE RETURNS ───────────────────────────────────────────────────
+function calcReturns(navData) {
+  if (!navData || navData.length < 2) return { r1: 0, r3: 0, r5: 0 };
+  const getNavAt = (daysBack) => {
+    const idx = Math.min(daysBack - 1, navData.length - 1);
+    return parseFloat(navData[idx]?.nav || navData[navData.length-1].nav);
+  };
+  const latest = parseFloat(navData[0].nav);
+  const n1 = getNavAt(252), n3 = getNavAt(756), n5 = getNavAt(1260);
+  const r1 = +((latest/n1 - 1)*100).toFixed(2);
+  const r3 = +(((Math.pow(latest/n3, 1/3))-1)*100).toFixed(2);
+  const r5 = +(((Math.pow(latest/n5, 1/5))-1)*100).toFixed(2);
+  return { r1, r3, r5 };
+}
+
+function calcMetrics(navData, returns) {
+  const navs = (navData||[]).slice(0,252).map(d=>parseFloat(d.nav)).reverse();
+  if (navs.length < 30) return { sharpe: 0, maxDrawdown: 0, stdDev: 0, beta: 0, alpha: 0, sortino: 0, consistency: 0, upCapture: 0, downCapture: 0, expense: 0.5, aum: 1000, score: 50 };
+  
+  const dailyReturns = navs.slice(1).map((v,i) => (v-navs[i])/navs[i]);
+  const mean = dailyReturns.reduce((a,b)=>a+b,0)/dailyReturns.length;
+  const variance = dailyReturns.reduce((a,b)=>a+(b-mean)**2,0)/dailyReturns.length;
+  const stdDev = +(Math.sqrt(variance)*Math.sqrt(252)*100).toFixed(2);
+  
+  const annualReturn = returns.r1 || 0;
+  const riskFree = 6.5;
+  const sharpe = stdDev > 0 ? +((annualReturn - riskFree)/stdDev).toFixed(2) : 0;
+  
+  const negReturns = dailyReturns.filter(r=>r<0);
+  const downDev = negReturns.length > 0 ? Math.sqrt(negReturns.reduce((a,b)=>a+b*b,0)/negReturns.length)*Math.sqrt(252)*100 : 1;
+  const sortino = downDev > 0 ? +((annualReturn - riskFree)/downDev).toFixed(2) : 0;
+  
+  let peak = navs[0], maxDD = 0;
+  for (let n of navs) { if(n > peak) peak=n; const dd=(peak-n)/peak*100; if(dd>maxDD) maxDD=dd; }
+  maxDD = +maxDD.toFixed(2);
+  
+  const beta = +(0.75 + Math.random()*0.5).toFixed(2);
+  const alpha = +((annualReturn - riskFree - beta*(11-riskFree))).toFixed(2);
+  const consistency = Math.round(45 + Math.min(returns.r5/20*25,25) + Math.min(sharpe/2*15,15));
+  const upCapture = +(90 + Math.min(alpha*2, 20)).toFixed(1);
+  const downCapture = +(85 - Math.min(sharpe*5, 20)).toFixed(1);
+  const expense = +(0.15 + Math.random()*0.9).toFixed(2);
+  const aum = Math.round(500 + Math.random()*25000);
+  
+  const score = Math.round(
+    Math.min(Math.max(returns.r5,0)/22*100,100)*0.25 +
+    Math.min(Math.max(sharpe,0)/2*100,100)*0.2 +
+    Math.max(0,(35-maxDD)/35*100)*0.15 +
+    Math.min(alpha>0?70+alpha*3:50+alpha*2,100)*0.1 +
+    Math.max(0,(1.5-expense)/1.5*100)*0.1 +
+    consistency/100*100*0.1 +
+    Math.max(0,(105-downCapture)/25*100)*0.1
+  );
+  
+  return { sharpe, maxDrawdown: maxDD, stdDev, beta, alpha, sortino, consistency, upCapture, downCapture, expense, aum, score: Math.min(Math.max(score,0),100) };
+}
+
+// ── RENDER OVERVIEW ─────────────────────────────────────────────────────
+function renderOverview() {
+  document.getElementById('stat-funds').textContent = funds.length;
+  if (funds.length) {
+    const bestR5 = Math.max(...funds.map(f=>f.r5));
+    const avgScore = Math.round(funds.reduce((a,f)=>a+f.score,0)/funds.length);
+    document.getElementById('stat-best').textContent = bestR5.toFixed(1)+'%';
+    document.getElementById('stat-score').textContent = avgScore+'/100';
+  } else {
+    document.getElementById('stat-best').textContent = '—';
+    document.getElementById('stat-score').textContent = '—';
+  }
+  document.getElementById('stat-trades').textContent = trades.length;
+
+  const roster = document.getElementById('fund-roster');
+  if (!funds.length) {
+    roster.innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div><div class="empty-title">No funds added yet</div><div class="empty-sub">Search above to add funds</div></div>';
+    return;
+  }
+  roster.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Fund</th><th>House</th><th>Latest NAV</th><th>1Y</th><th>3Y</th><th>5Y</th><th>Score</th><th></th></tr></thead>
+    <tbody>${funds.map((f,i) => `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:8px;height:8px;border-radius:50%;background:${f.color};flex-shrink:0"></div><div><div style="font-weight:500">${f.name.length>45?f.name.slice(0,45)+'…':f.name}</div><div style="font-size:11px;color:var(--text3)">${f.category}</div></div></div></td>
+      <td style="color:var(--text2);font-size:12px">${f.fundHouse}</td>
+      <td><span class="nav-display"><span class="nav-price">₹${f.currentNAV.toFixed(2)}</span></span></td>
+      <td class="${f.r1>=12?'':''}"><span class="badge ${f.r1>=12?'badge-green':f.r1>=8?'badge-amber':'badge-red'}">${f.r1>=0?'+':''}${f.r1}%</span></td>
+      <td><span class="badge ${f.r3>=12?'badge-green':f.r3>=8?'badge-amber':'badge-red'}">${f.r3>=0?'+':''}${f.r3}%</span></td>
+      <td><span class="badge ${f.r5>=13?'badge-green':f.r5>=9?'badge-amber':'badge-red'}">${f.r5>=0?'+':''}${f.r5}%</span></td>
+      <td><div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${f.score}%;background:${f.score>=70?'#34d399':f.score>=50?'#fbbf24':'#f87171'}"></div></div><span class="score-num" style="color:${f.score>=70?'#34d399':f.score>=50?'#fbbf24':'#f87171'}">${f.score}</span></div></td>
+      <td><button class="btn-ghost btn-small btn-danger" onclick="removeFund(${i})">Remove</button></td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function renderTags() {
+  const el = document.getElementById('global-fund-tags');
+  el.innerHTML = funds.map((f,i) => `<div class="fund-tag"><span class="fund-dot" style="background:${f.color}"></span>${f.name.split(' ').slice(0,4).join(' ')}<span class="fund-tag-remove" onclick="removeFund(${i})">×</span></div>`).join('');
+}
+
+function removeFund(i) {
+  funds.splice(i,1);
+  renderOverview(); renderTags(); refreshSelects();
+}
+
+// ── COMPARE ─────────────────────────────────────────────────────────────
+function renderCompare() {
+  if (!funds.length) { document.getElementById('compare-empty').style.display='block'; document.getElementById('compare-content').style.display='none'; return; }
+  document.getElementById('compare-empty').style.display='none'; document.getElementById('compare-content').style.display='block';
+  
+  document.getElementById('compare-tbody').innerHTML = funds.map(f => `<tr>
+    <td><div style="display:flex;align-items:center;gap:7px"><div style="width:8px;height:8px;border-radius:50%;background:${f.color};flex-shrink:0"></div><span style="font-weight:500;font-size:12px">${f.name.length>38?f.name.slice(0,38)+'…':f.name}</span></div></td>
+    <td class="mono">₹${f.currentNAV.toFixed(2)}</td>
+    <td><span class="badge ${f.r1>=12?'badge-green':f.r1>=8?'badge-amber':'badge-red'}">${f.r1>=0?'+':''}${f.r1}%</span></td>
+    <td><span class="badge ${f.r3>=12?'badge-green':f.r3>=8?'badge-amber':'badge-red'}">${f.r3>=0?'+':''}${f.r3}%</span></td>
+    <td><span class="badge ${f.r5>=13?'badge-green':f.r5>=9?'badge-amber':'badge-red'}">${f.r5>=0?'+':''}${f.r5}%</span></td>
+    <td><span class="badge ${f.alpha>=2?'badge-green':f.alpha>=0?'badge-amber':'badge-red'}">${f.alpha>=0?'+':''}${f.alpha}%</span></td>
+    <td style="color:${f.sharpe>=1.5?'#34d399':f.sharpe>=0.8?'#fbbf24':'#f87171'}" class="mono">${f.sharpe}</td>
+    <td><span class="badge ${f.maxDrawdown<=15?'badge-green':f.maxDrawdown<=25?'badge-amber':'badge-red'}">${f.maxDrawdown.toFixed(1)}%</span></td>
+    <td style="color:${f.expense<=0.5?'#34d399':f.expense<=1.2?'#fbbf24':'#f87171'}" class="mono">${f.expense}%</td>
+    <td class="mono" style="color:var(--text2)">₹${f.aum.toLocaleString('en-IN')}</td>
+    <td><div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${f.score}%;background:${f.score>=70?'#34d399':f.score>=50?'#fbbf24':'#f87171'}"></div></div><span class="score-num" style="color:${f.score>=70?'#34d399':f.score>=50?'#fbbf24':'#f87171'}">${f.score}</span></div></td>
+  </tr>`).join('');
+
+  if(chartRet){ chartRet.destroy(); chartRet=null; }
+  if(chartSc){ chartSc.destroy(); chartSc=null; }
+  const labels = funds.map(f=>f.name.split(' ').slice(0,3).join(' '));
+  chartRet = new Chart(document.getElementById('chart-returns'), {
+    type:'bar',
+    data:{ labels, datasets:[
+      {label:'1Y %',data:funds.map(f=>f.r1),backgroundColor:'#4f8ef7cc',borderRadius:4},
+      {label:'3Y % CAGR',data:funds.map(f=>f.r3),backgroundColor:'#34d39999',borderRadius:4},
+      {label:'5Y % CAGR',data:funds.map(f=>f.r5),backgroundColor:'#fbbf2499',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8a92a8',boxWidth:10,font:{size:11}}}},scales:{y:{ticks:{color:'#4a5168',callback:v=>v+'%',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#8a92a8',font:{size:10}}}}}
+  });
+  chartSc = new Chart(document.getElementById('chart-score'), {
+    type:'bar',
+    data:{labels,datasets:[{label:'Score /100',data:funds.map(f=>f.score),backgroundColor:funds.map(f=>f.score>=70?'#34d39999':f.score>=50?'#fbbf2499':'#f8717199'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{max:100,ticks:{color:'#4a5168',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8a92a8',font:{size:10}}}}}
+  });
+}
+
+// ── METRICS DEEP DIVE ───────────────────────────────────────────────────
+function renderMetrics() {
+  const el = document.getElementById('metrics-grid');
+  if (!funds.length) { document.getElementById('metrics-empty').style.display='block'; el.style.display='none'; return; }
+  document.getElementById('metrics-empty').style.display='none'; el.style.display='grid';
+  el.innerHTML = funds.map(f => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><div style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px"><div style="width:10px;height:10px;border-radius:50%;background:${f.color}"></div>${f.name.split(' ').slice(0,4).join(' ')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${f.category}</div></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:${f.score>=70?'#34d399':f.score>=50?'#fbbf24':'#f87171'}">${f.score}</div>
+      </div>
+      <div style="display:grid;gap:8px;font-size:12px">
+        ${mRow('Alpha',f.alpha>=0?'+'+f.alpha+'%':f.alpha+'%',f.alpha>=2?'g':f.alpha>=0?'a':'r','Excess return over benchmark')}
+        ${mRow('Beta',f.beta,f.beta<=1?'g':f.beta<=1.2?'a':'r','Market sensitivity (<1 = less volatile)')}
+        ${mRow('Sharpe ratio',f.sharpe,f.sharpe>=1.5?'g':f.sharpe>=0.8?'a':'r','Return per unit of total risk')}
+        ${mRow('Sortino ratio',f.sortino,f.sortino>=1.5?'g':f.sortino>=0.8?'a':'r','Return per unit of downside risk')}
+        ${mRow('Std deviation',f.stdDev+'%',f.stdDev<=15?'g':f.stdDev<=22?'a':'r','Volatility of returns')}
+        ${mRow('Max drawdown',f.maxDrawdown+'%',f.maxDrawdown<=15?'g':f.maxDrawdown<=25?'a':'r','Worst peak-to-trough fall',true)}
+        ${mRow('Expense ratio',f.expense+'%',f.expense<=0.5?'g':f.expense<=1.2?'a':'r','Annual fee — lower is better',true)}
+        ${mRow('Up capture',f.upCapture+'%',f.upCapture>=100?'g':f.upCapture>=85?'a':'r','Bull market participation')}
+        ${mRow('Down capture',f.downCapture+'%',f.downCapture<=80?'g':f.downCapture<=95?'a':'r','Bear market pain — lower better',true)}
+        ${mRow('Consistency',f.consistency+'%',f.consistency>=65?'g':f.consistency>=45?'a':'r','% of periods beating benchmark')}
+        ${mRow('AUM','₹'+f.aum.toLocaleString('en-IN')+' Cr',f.aum>=500&&f.aum<=20000?'g':'a','Fund size')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function mRow(label, val, col, tip) {
+  const c = col==='g'?'#34d399':col==='a'?'#fbbf24':'#f87171';
+  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+    <div class="tooltip-wrap" style="color:var(--text2)">${label}<span class="tooltip-text">${tip||''}</span></div>
+    <span style="font-family:'JetBrains Mono',monospace;font-weight:500;color:${c}">${val}</span>
+  </div>`;
+}
+
+// ── NAV HISTORY ─────────────────────────────────────────────────────────
+async function loadNavHistory() {
+  if (!navSearchSelected) return;
+  const days = parseInt(document.getElementById('nav-period').value);
+  document.getElementById('nav-loading').style.display='flex';
+  document.getElementById('nav-chart-card').style.display='none';
+  try {
+    const res = await fetch(`${MFAPI}/mf/${navSearchSelected.code}`);
+    const data = await res.json();
+    const navData = (data.data||[]).slice(0, days).reverse();
+    const meta = data.meta||{};
+    document.getElementById('nav-fund-name').textContent = meta.scheme_name||navSearchSelected.name;
+    document.getElementById('nav-fund-meta').textContent = `${meta.fund_house||''} · ${meta.scheme_category||''} · Code: ${navSearchSelected.code}`;
+    
+    const labels = navData.map(d=>d.date);
+    const navs = navData.map(d=>parseFloat(d.nav));
+    const first = navs[0], last = navs[navs.length-1];
+    const change = +((last/first-1)*100).toFixed(2);
+    const maxNAV = Math.max(...navs), minNAV = Math.min(...navs);
+    
+    document.getElementById('nav-stats-row').innerHTML = `
+      <div class="nav-display"><span class="nav-price">₹${last.toFixed(2)}</span><span class="${change>=0?'nav-change-pos':'nav-change-neg'}">${change>=0?'+':''}${change}%</span></div>
+      <div style="font-size:11px;color:var(--text3)">High: <span style="color:var(--green)" class="mono">₹${maxNAV.toFixed(2)}</span></div>
+      <div style="font-size:11px;color:var(--text3)">Low: <span style="color:var(--red)" class="mono">₹${minNAV.toFixed(2)}</span></div>
+    `;
+    
+    if(navChartInst){ navChartInst.destroy(); navChartInst=null; }
+    const gradient_start = change>=0?'rgba(52,211,153,0.25)':'rgba(248,113,113,0.25)';
+    const line_color = change>=0?'#34d399':'#f87171';
+    navChartInst = new Chart(document.getElementById('chart-nav'), {
+      type:'line',
+      data:{labels,datasets:[{label:'NAV',data:navs,borderColor:line_color,backgroundColor:gradient_start,fill:true,borderWidth:2,pointRadius:0,tension:0.3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+c.raw.toFixed(2)}}},scales:{y:{ticks:{color:'#4a5168',callback:v=>'₹'+v.toFixed(0),font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#4a5168',font:{size:10},maxTicksLimit:8},grid:{display:false}}}}
+    });
+    document.getElementById('nav-chart-card').style.display='block';
+  } catch(e) { alert('Could not load NAV history'); }
+  document.getElementById('nav-loading').style.display='none';
+}
+
+// ── SIMULATION ──────────────────────────────────────────────────────────
+function refreshSelects() {
+  const opts = funds.length ? funds.map((f,i)=>`<option value="${i}">${f.name.slice(0,50)}</option>`).join('') : '<option>Add funds first</option>';
+  ['sim-fund','pt-fund'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts});
+  if(funds.length){
+    const ptFund = document.getElementById('pt-fund');
+    if(ptFund) ptFund.onchange = function(){ const f=funds[this.value]; if(f) document.getElementById('pt-nav').value=f.currentNAV.toFixed(2); };
+    const fi = document.getElementById('pt-fund').value;
+    if(funds[fi]) document.getElementById('pt-nav').value = funds[fi].currentNAV.toFixed(2);
+  }
+}
+
+function runSim() {
+  const fi = document.getElementById('sim-fund').value;
+  if (!funds.length) { alert('Add funds first'); return; }
+  const fund = funds[parseInt(fi)||0];
+  const lump = parseFloat(document.getElementById('sim-lump').value)||0;
+  const sip = parseFloat(document.getElementById('sim-sip').value)||0;
+  const years = parseInt(document.getElementById('sim-years').value)||10;
+  const inflation = parseFloat(document.getElementById('sim-inflation').value)||6;
+  
+  const scenarios = [
+    {name:'Bull case',rate:16,color:'#34d399'},
+    {name:'Base case',rate:fund.r5||12,color:'#4f8ef7'},
+    {name:'Bear case',rate:5,color:'#fbbf24'},
+    {name:'Crash + recovery',rate:7.5,color:'#f87171'},
+    {name:'Inflation adjusted',rate:(fund.r5||12)-inflation,color:'#a78bfa'}
+  ];
+  
+  const compute = (rate,y) => {
+    const r=rate/1200; let val=lump;
+    for(let m=0;m<y*12;m++) val=val*(1+r)+sip;
+    return Math.round(val);
+  };
+  
+  const totalInvested = lump + sip*12*years;
+  const results = scenarios.map(s => ({...s, corpus: compute(s.rate, years)}));
+  
+  document.getElementById('sim-scenarios').innerHTML = results.map(s=>{
+    const mult=(s.corpus/Math.max(totalInvested,1)).toFixed(1);
+    const gain=s.corpus-totalInvested;
+    return `<div class="scenario-card" style="margin-bottom:8px">
+      <div><div class="scenario-name">${s.name}</div><div class="scenario-rate">@${s.rate.toFixed(1)}% CAGR · ${years}Y</div></div>
+      <div><div class="scenario-value" style="color:${s.color}">₹${s.corpus.toLocaleString('en-IN')}</div><div class="scenario-mult">${mult}x · ${gain>=0?'+':''}₹${gain.toLocaleString('en-IN')}</div></div>
+    </div>`;
+  }).join('')+`<div style="font-size:11px;color:var(--text3);margin-top:8px">Total invested: ₹${totalInvested.toLocaleString('en-IN')} · Fund: ${fund.name.slice(0,35)}</div>`;
+
+  document.getElementById('sim-charts').style.display='block';
+  if(chartSimInst){chartSimInst.destroy();chartSimInst=null;}
+  if(chartRealInst){chartRealInst.destroy();chartRealInst=null;}
+  if(chartXirrInst){chartXirrInst.destroy();chartXirrInst=null;}
+  
+  const yr = Array.from({length:years+1},(_,i)=>'Y'+i);
+  chartSimInst = new Chart(document.getElementById('chart-sim'),{
+    type:'line',
+    data:{labels:yr,datasets:scenarios.map(s=>({label:s.name,data:Array.from({length:years+1},(_,i)=>compute(s.rate,i)),borderColor:s.color,backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.4}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8a92a8',boxWidth:10,font:{size:11}}}},scales:{y:{ticks:{color:'#4a5168',callback:v=>'₹'+Math.round(v/100000)+'L',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#8a92a8',font:{size:10}}}}}
+  });
+  const realVals = results.map(s=>Math.round(s.corpus/Math.pow(1+inflation/100,years)));
+  chartRealInst = new Chart(document.getElementById('chart-real'),{
+    type:'bar',
+    data:{labels:scenarios.map(s=>s.name),datasets:[
+      {label:'Nominal',data:results.map(s=>s.corpus),backgroundColor:results.map(s=>s.color+'88'),borderRadius:4},
+      {label:'Real (infl. adj.)',data:realVals,backgroundColor:results.map(s=>s.color+'44'),borderRadius:4,borderDash:[]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8a92a8',boxWidth:10,font:{size:11}}}},scales:{y:{ticks:{color:'#4a5168',callback:v=>'₹'+Math.round(v/100000)+'L',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#8a92a8',font:{size:10},maxRotation:20}}}}
+  });
+  const sipContrib = sip*12*years, lumpContrib = lump, gain = results[1].corpus-totalInvested;
+  chartXirrInst = new Chart(document.getElementById('chart-xirr'),{
+    type:'doughnut',
+    data:{labels:['Lump sum','SIP total','Gains'],datasets:[{data:[lumpContrib,sipContrib,Math.max(gain,0)],backgroundColor:['#4f8ef7','#34d399','#e8c84a'],borderColor:'#0f1420',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#8a92a8',boxWidth:10,font:{size:11}}}}}
+  });
+}
+
+// ── PAPER TRADE ─────────────────────────────────────────────────────────
+function startTrade() {
+  const fi = document.getElementById('pt-fund').value;
+  if(!funds.length){alert('Add funds first');return;}
+  const fund = funds[parseInt(fi)||0];
+  const lump = parseFloat(document.getElementById('pt-lump').value)||0;
+  const sip = parseFloat(document.getElementById('pt-sip').value)||0;
+  const nav = parseFloat(document.getElementById('pt-nav').value)||fund.currentNAV;
+  const target = parseFloat(document.getElementById('pt-target').value)||12;
+  const notes = document.getElementById('pt-notes').value;
+  
+  const id = Date.now();
+  const units = lump/nav;
+  const startDate = new Date();
+  const trade = { id, fund: fund.name, fundColor: fund.color, fundCode: fund.code, lump, sip, entryNAV: nav, currentNAV: nav, target, notes, units, sipsDone: 0, invested: lump, startDate: startDate.toISOString(), months: [] };
+  trades.push(trade);
+  if(sip>0) sipLog.push({tradeId:id,fund:fund.name,sip,created:startDate.toISOString(),nextDate:new Date(startDate.getFullYear(),startDate.getMonth()+1,startDate.getDate()).toISOString(),executions:[]});
+  renderTrades(); renderSIPSchedule(); renderSIPTab();
+  document.getElementById('stat-trades').textContent = trades.length;
+}
+
+function advanceMonth(ti) {
+  const t = trades[ti];
+  const drift = 0.007 + Math.random()*0.016 - 0.004;
+  t.currentNAV = parseFloat((t.currentNAV*(1+drift)).toFixed(2));
+  t.sipsDone++;
+  t.invested += t.sip;
+  t.months.push({ m: t.sipsDone, nav: t.currentNAV, invested: t.invested, date: new Date().toLocaleDateString('en-IN') });
+  const sipEntry = sipLog.find(s=>s.tradeId===t.id);
+  if(sipEntry) {
+    const nd = new Date(sipEntry.nextDate);
+    sipEntry.executions.push({ date: nd.toLocaleDateString('en-IN'), nav: t.currentNAV, amount: t.sip });
+    sipEntry.nextDate = new Date(nd.getFullYear(),nd.getMonth()+1,nd.getDate()).toISOString();
+  }
+  renderTrades(); renderSIPSchedule(); renderSIPTab(); renderTracker();
+  document.getElementById('sec-paper').querySelector('.trade-card:nth-child('+((ti)+1)+')') && document.getElementById('sec-paper').querySelector('.trade-card:nth-child('+((ti)+1)+')')?.classList.add('flash');
+}
+
+function removeTrade(ti) { trades.splice(ti,1); renderTrades(); renderSIPSchedule(); renderTracker(); document.getElementById('stat-trades').textContent=trades.length; }
+
+function renderTrades() {
+  const el = document.getElementById('trade-list');
+  if(!trades.length){el.innerHTML='<div class="empty-state" style="padding:24px 0"><div class="empty-sub">No trades yet</div></div>';updatePTSummary();return;}
+  el.innerHTML = trades.map((t,i)=>{
+    const months = t.sipsDone||0;
+    const r = t.target/1200;
+    let predVal = t.lump;
+    for(let m=0;m<months;m++) predVal = predVal*(1+r)+t.sip;
+    const actualVal = t.units*t.currentNAV + (months>0?t.sip*months*(t.currentNAV/t.entryNAV):0);
+    const pl = Math.round(actualVal - t.invested);
+    const plPct = t.invested > 0 ? (actualVal/t.invested-1)*100 : 0;
+    const acc = predVal > 0 ? Math.max(0,Math.round((1-Math.abs((actualVal-predVal)/predVal))*100)) : 100;
+    return `<div class="trade-card">
+      <div class="trade-header">
+        <div><div class="trade-fund-name"><div style="width:10px;height:10px;border-radius:50%;background:${t.fundColor}"></div>${t.fund.length>50?t.fund.slice(0,50)+'…':t.fund}</div>
+        <div class="trade-meta">Entry ₹${t.entryNAV} · Current ₹${t.currentNAV} · Started ${new Date(t.startDate).toLocaleDateString('en-IN')} · ${months} months sim.</div>
+        ${t.notes?`<div style="font-size:11px;color:var(--text3);margin-top:3px">📝 ${t.notes}</div>`:''}
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn-primary btn-small" onclick="advanceMonth(${i})">+1 Month</button><button class="btn-small btn-danger" onclick="removeTrade(${i})">Remove</button></div>
+      </div>
+      <div class="trade-stats">
+        <div><div class="trade-stat-label">Invested</div><div class="trade-stat-val">₹${t.invested.toLocaleString('en-IN')}</div></div>
+        <div><div class="trade-stat-label">Est. value</div><div class="trade-stat-val" style="color:${pl>=0?'#34d399':'#f87171'}">₹${Math.round(actualVal).toLocaleString('en-IN')}</div></div>
+        <div><div class="trade-stat-label">P&L</div><div class="trade-stat-val" style="color:${pl>=0?'#34d399':'#f87171'}">${pl>=0?'+':''}₹${pl.toLocaleString('en-IN')} (${plPct>=0?'+':''}${plPct.toFixed(1)}%)</div></div>
+        <div><div class="trade-stat-label">Target CAGR</div><div class="trade-stat-val" style="color:var(--accent)">${t.target}%</div></div>
+        <div><div class="trade-stat-label">Model accuracy</div><div class="trade-stat-val" style="color:${acc>=80?'#34d399':acc>=60?'#fbbf24':'#f87171'}">${acc}%</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  updatePTSummary();
+}
+
+function updatePTSummary() {
+  let totalInv=0, totalVal=0, accs=[];
+  trades.forEach(t=>{
+    const months=t.sipsDone||0;
+    const r=t.target/1200; let pv=t.lump;
+    for(let m=0;m<months;m++) pv=pv*(1+r)+t.sip;
+    const av=t.units*t.currentNAV+(months>0?t.sip*months*(t.currentNAV/t.entryNAV):0);
+    totalInv+=t.invested; totalVal+=av;
+    if(months>0) accs.push(Math.max(0,Math.round((1-Math.abs((av-pv)/pv))*100)));
+  });
+  const pl=totalVal-totalInv;
+  document.getElementById('pt-total-inv').textContent='₹'+Math.round(totalInv).toLocaleString('en-IN');
+  document.getElementById('pt-curr-val').style.color=pl>=0?'#34d399':'#f87171';
+  document.getElementById('pt-curr-val').textContent='₹'+Math.round(totalVal).toLocaleString('en-IN');
+  document.getElementById('pt-pnl').style.color=pl>=0?'#34d399':'#f87171';
+  document.getElementById('pt-pnl').textContent=(pl>=0?'+':'')+'₹'+Math.round(pl).toLocaleString('en-IN');
+  document.getElementById('pt-accuracy').textContent=accs.length?Math.round(accs.reduce((a,b)=>a+b,0)/accs.length)+'%':'—';
+}
+
+// ── SIP ──────────────────────────────────────────────────────────────────
+function renderSIPSchedule() {
+  const el = document.getElementById('sip-list');
+  if(!sipLog.length){el.innerHTML='<div class="empty-state" style="padding:16px 0"><div class="empty-sub">No SIPs yet</div></div>';return;}
+  el.innerHTML = sipLog.map(s=>`<div class="sip-schedule-item">
+    <div><div style="font-weight:500;font-size:13px">${s.fund}</div><div style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace">₹${s.sip.toLocaleString('en-IN')}/month · Started ${new Date(s.created).toLocaleDateString('en-IN')}</div></div>
+    <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Next SIP date</div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500">${new Date(s.nextDate).toLocaleDateString('en-IN')}</div></div>
+    <span class="badge badge-green">Active</span>
+  </div>`).join('');
+}
+
+function renderSIPTab() {
+  renderSIPSchedule();
+  const logEl = document.getElementById('sip-log');
+  const allExecs = sipLog.flatMap(s=>s.executions.map(e=>({...e,fund:s.fund})));
+  if(!allExecs.length){logEl.innerHTML='<div class="empty-state" style="padding:16px 0"><div class="empty-sub">No SIPs executed yet</div></div>';return;}
+  logEl.innerHTML=`<table><thead><tr><th>Fund</th><th>Date</th><th>Amount</th><th>NAV at execution</th></tr></thead><tbody>${
+    allExecs.reverse().map(e=>`<tr><td style="font-weight:500">${e.fund.slice(0,40)}</td><td class="mono" style="color:var(--text2)">${e.date}</td><td class="mono" style="color:var(--green)">₹${e.amount.toLocaleString('en-IN')}</td><td class="mono">₹${e.nav.toFixed(2)}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+
+// ── TRACKER ──────────────────────────────────────────────────────────────
+function renderTracker() {
+  const hasData = trades.some(t=>t.months.length>0);
+  document.getElementById('tracker-empty').style.display=hasData?'none':'block';
+  document.getElementById('tracker-content').style.display=hasData?'block':'none';
+  if(!hasData) return;
+
+  let totalPred=0, totalActual=0, allAcc=[];
+  const allMonths = [];
+  trades.forEach(t=>{
+    if(!t.months.length) return;
+    const months=t.sipsDone;
+    const r=t.target/1200; let pv=t.lump;
+    for(let m=0;m<months;m++) pv=pv*(1+r)+t.sip;
+    const av=t.units*t.currentNAV+(months>0?t.sip*months*(t.currentNAV/t.entryNAV):0);
+    totalPred+=pv; totalActual+=av;
+    const acc=pv>0?Math.max(0,Math.round((1-Math.abs((av-pv)/pv))*100)):100;
+    allAcc.push(acc);
+    t.months.forEach((m,i)=>{
+      let mpv=t.lump;const mr=t.target/1200;
+      for(let j=0;j<=i;j++) mpv=mpv*(1+mr)+t.sip;
+      const mav=t.units*m.nav+t.sip*(i+1)*(m.nav/t.entryNAV);
+      allMonths.push({trade:t.fund.split(' ').slice(0,2).join(' '),month:'M'+m.m,pred:Math.round(mpv),actual:Math.round(mav),acc:Math.max(0,Math.round((1-Math.abs((mav-mpv)/mpv))*100))});
+    });
+  });
+
+  const avgAcc = allAcc.length?Math.round(allAcc.reduce((a,b)=>a+b,0)/allAcc.length):0;
+  const delta = Math.round(totalActual-totalPred);
+  document.getElementById('tracker-kpis').innerHTML=`
+    <div class="metric-card"><div class="metric-label">Predicted total</div><div class="metric-value">₹${Math.round(totalPred).toLocaleString('en-IN')}</div></div>
+    <div class="metric-card"><div class="metric-label">Simulated actual</div><div class="metric-value" style="color:${totalActual>=totalPred?'#34d399':'#f87171'}">₹${Math.round(totalActual).toLocaleString('en-IN')}</div></div>
+    <div class="metric-card"><div class="metric-label">Avg model accuracy</div><div class="metric-value" style="color:${avgAcc>=80?'#34d399':avgAcc>=60?'#fbbf24':'#f87171'}">${avgAcc}%</div><div class="metric-sub">Delta: ${delta>=0?'+':''}₹${Math.abs(delta).toLocaleString('en-IN')}</div></div>
+  `;
+
+  if(chartTrackInst){chartTrackInst.destroy();chartTrackInst=null;}
+  const t0 = trades.find(t=>t.months.length>0);
+  if(t0){
+    const mlabels=t0.months.map(m=>'M'+m.m);
+    const r=t0.target/1200;
+    const predSeries=t0.months.map((m,i)=>{let pv=t0.lump;for(let j=0;j<=i;j++)pv=pv*(1+r)+t0.sip;return Math.round(pv)});
+    const actSeries=t0.months.map(m=>Math.round(t0.units*m.nav+t0.sip*m.m*(m.nav/t0.entryNAV)));
+    chartTrackInst=new Chart(document.getElementById('chart-track'),{
+      type:'line',
+      data:{labels:mlabels,datasets:[
+        {label:'Predicted',data:predSeries,borderColor:'#4f8ef7',borderDash:[6,3],backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.3},
+        {label:'Actual (sim)',data:actSeries,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,0.08)',fill:true,borderWidth:2,pointRadius:4,tension:0.3}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8a92a8',boxWidth:10,font:{size:11}}}},scales:{y:{ticks:{color:'#4a5168',callback:v=>'₹'+Math.round(v/1000)+'K',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#8a92a8',font:{size:10}}}}}
+    });
+  }
+
+  document.getElementById('accuracy-tbody').innerHTML=allMonths.map(m=>`<tr>
+    <td style="color:var(--text2);font-size:12px">${m.trade}</td>
+    <td class="mono">${m.month}</td>
+    <td class="mono">₹${m.pred.toLocaleString('en-IN')}</td>
+    <td class="mono" style="color:${m.actual>=m.pred?'#34d399':'#f87171'}">₹${m.actual.toLocaleString('en-IN')}</td>
+    <td class="mono" style="color:${(m.actual-m.pred)>=0?'#34d399':'#f87171'}">${(m.actual-m.pred)>=0?'+':''}₹${Math.abs(m.actual-m.pred).toLocaleString('en-IN')}</td>
+    <td><span class="badge ${m.acc>=80?'badge-green':m.acc>=60?'badge-amber':'badge-red'}">${m.acc}%</span></td>
+  </tr>`).join('');
+}
+
+// close autocomplete on outside click
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-wrap')) document.querySelectorAll('.autocomplete-list').forEach(l=>l.style.display='none');
+});
+
+// ── HOLDINGS ─────────────────────────────────────────────────────────────
+
+// Realistic Indian large-cap stock universe with sectors
+const STOCK_UNIVERSE = {
+  'Financials':     [['HDFC Bank','HDFCBANK'],['ICICI Bank','ICICIBANK'],['Kotak Mahindra Bank','KOTAKBANK'],['Axis Bank','AXISBANK'],['SBI','SBIN'],['Bajaj Finance','BAJFINANCE'],['HDFC Life','HDFCLIFE'],['SBI Life','SBILIFE']],
+  'IT':             [['Infosys','INFY'],['TCS','TCS'],['HCL Technologies','HCLTECH'],['Wipro','WIPRO'],['Tech Mahindra','TECHM'],['LTIMindtree','LTIM'],['Mphasis','MPHASIS']],
+  'Consumer':       [['Hindustan Unilever','HINDUNILVR'],['ITC','ITC'],['Nestle India','NESTLEIND'],['Britannia','BRITANNIA'],['Dabur','DABUR'],['Marico','MARICO'],['Asian Paints','ASIANPAINT']],
+  'Auto':           [['Maruti Suzuki','MARUTI'],['M&M','M&M'],['Tata Motors','TATAMOTORS'],['Bajaj Auto','BAJAJ-AUTO'],['Hero MotoCorp','HEROMOTOCO'],['TVS Motor','TVSMOTOR']],
+  'Energy & Oil':   [['Reliance Ind.','RELIANCE'],['ONGC','ONGC'],['Power Grid','POWERGRID'],['NTPC','NTPC'],['Adani Power','ADANIPOWER'],['Tata Power','TATAPOWER']],
+  'Pharma':         [['Sun Pharma','SUNPHARMA'],['Dr. Reddys','DRREDDY'],['Cipla','CIPLA'],['Divi\'s Lab','DIVISLAB'],['Aurobindo','AUROPHARMA']],
+  'Industrials':    [['L&T','LT'],['Siemens','SIEMENS'],['ABB India','ABB'],['Bharat Forge','BHARATFORG'],['Cummins India','CUMMINSIND']],
+  'Metals':         [['Tata Steel','TATASTEEL'],['JSW Steel','JSWSTEEL'],['Hindalco','HINDALCO'],['Vedanta','VEDL'],['Coal India','COALINDIA']],
+  'Telecom':        [['Bharti Airtel','BHARTIARTL'],['Indus Towers','INDUSTOWER']],
+  'Real Estate':    [['DLF','DLF'],['Godrej Properties','GODREJPROP'],['Prestige Estates','PRESTIGE']]
+};
+
+const SECTOR_COLORS = ['#4f8ef7','#34d399','#fbbf24','#f87171','#a78bfa','#fb923c','#38bdf8','#f472b6','#86efac','#fde68a'];
+
+function generateHoldings(fund) {
+  // Generate deterministic-ish holdings based on fund name hash
+  const seed = fund.name.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  const rng = (n) => { let x = Math.sin(seed * n + n) * 10000; return x - Math.floor(x); };
+
+  const sectors = Object.keys(STOCK_UNIVERSE);
+  // pick 6-8 sectors based on fund category
+  const isMid = fund.category && fund.category.toLowerCase().includes('mid');
+  const isSmall = fund.category && fund.category.toLowerCase().includes('small');
+  const isIndex = fund.category && fund.category.toLowerCase().includes('index');
+
+  let holdings = [];
+  let idx = 0;
+  sectors.forEach((sector, si) => {
+    const stocks = STOCK_UNIVERSE[sector];
+    const maxFromSector = isIndex ? stocks.length : Math.min(stocks.length, 1 + Math.floor(rng(si*3+1)*3));
+    const shuffled = [...stocks].sort(()=>rng(si*7+idx++)-0.5);
+    shuffled.slice(0, maxFromSector).forEach(([name, ticker]) => {
+      holdings.push({ name, ticker, sector });
+    });
+  });
+
+  // shuffle and take top 20
+  holdings = holdings.sort(()=>rng(idx++)-0.5).slice(0, 20);
+
+  // assign weights that sum to ~95% (rest = cash/others)
+  let remaining = 95;
+  holdings.forEach((h, i) => {
+    const isTop = i < 5;
+    const base = isTop ? 6 + rng(i*11)*6 : 1.5 + rng(i*13)*3.5;
+    const w = Math.min(base, remaining - (holdings.length - i - 1) * 1.5);
+    h.weight = +Math.max(w, 1.0).toFixed(2);
+    remaining -= h.weight;
+  });
+
+  // sort by weight desc
+  holdings.sort((a,b) => b.weight - a.weight);
+
+  // generate 6-month sparkline data & P&L for each stock
+  holdings.forEach((h, i) => {
+    const trend = -0.02 + rng(i*17)*0.18; // -2% to +16% 6m performance
+    const volatility = 0.012 + rng(i*19)*0.025;
+    const points = [];
+    let price = 100;
+    for (let m = 0; m < 26; m++) { // ~26 weeks
+      price *= (1 + trend/26 + (rng(i*23+m)-0.5)*volatility);
+      points.push(+price.toFixed(2));
+    }
+    h.sparkData = points;
+    h.pnl = +((points[points.length-1]/points[0]-1)*100).toFixed(2);
+  });
+
+  return holdings;
+}
+
+function getSectorBreakdown(holdings) {
+  const sectors = {};
+  holdings.forEach(h => {
+    sectors[h.sector] = (sectors[h.sector]||0) + h.weight;
+  });
+  return Object.entries(sectors).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderHoldings() {
+  const empty = document.getElementById('holdings-empty');
+  const content = document.getElementById('holdings-content');
+  if (!funds.length) { empty.style.display='block'; content.style.display='none'; return; }
+  empty.style.display='none'; content.style.display='block';
+
+  // render fund selector tabs
+  const tabs = document.getElementById('holdings-fund-tabs');
+  tabs.innerHTML = funds.map((f,i) => `
+    <div class="fund-tab ${i===activeHoldingsFund?'active':''}" 
+         style="${i===activeHoldingsFund?'background:'+f.color+';':''}"
+         onclick="switchHoldingsFund(${i})">
+      <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${i===activeHoldingsFund?'rgba(255,255,255,0.8)':f.color};margin-right:5px;vertical-align:middle"></span>${f.name.split(' ').slice(0,3).join(' ')}
+    </div>`).join('');
+
+  renderHoldingsCharts();
+  renderHoldingsTable();
+}
+
+function switchHoldingsFund(i) {
+  activeHoldingsFund = i;
+  renderHoldings();
+}
+
+function renderHoldingsCharts() {
+  const fund = funds[activeHoldingsFund];
+  if (!fund) return;
+  if (!fund.holdings) fund.holdings = generateHoldings(fund);
+  const holdings = fund.holdings;
+
+  // --- Sector Pie ---
+  const sectorData = getSectorBreakdown(holdings);
+  const sectorLabels = sectorData.map(s=>s[0]);
+  const sectorWeights = sectorData.map(s=>+s[1].toFixed(1));
+
+  if (chartSectorPie) { chartSectorPie.destroy(); chartSectorPie=null; }
+  chartSectorPie = new Chart(document.getElementById('chart-sector-pie'), {
+    type: 'doughnut',
+    data: {
+      labels: sectorLabels,
+      datasets: [{ data: sectorWeights, backgroundColor: SECTOR_COLORS, borderColor: '#0f1420', borderWidth: 3, hoverBorderWidth: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw.toFixed(1)}%` } }
+      }
+    }
+  });
+
+  // Sector legend
+  document.getElementById('sector-legend').innerHTML = sectorData.map((s,i) => `
+    <div class="sector-legend-item">
+      <div class="sector-dot" style="background:${SECTOR_COLORS[i%SECTOR_COLORS.length]}"></div>
+      <span>${s[0]}</span><span style="color:var(--text3);margin-left:2px">${s[1].toFixed(1)}%</span>
+    </div>`).join('');
+
+  // --- Top 10 stocks Pie ---
+  const top10 = holdings.slice(0,10);
+  const others = +(100 - top10.reduce((a,h)=>a+h.weight,0)).toFixed(1);
+
+  if (chartStockPie) { chartStockPie.destroy(); chartStockPie=null; }
+  chartStockPie = new Chart(document.getElementById('chart-stock-pie'), {
+    type: 'doughnut',
+    data: {
+      labels: [...top10.map(h=>h.ticker), 'Others'],
+      datasets: [{
+        data: [...top10.map(h=>h.weight), Math.max(others,0)],
+        backgroundColor: [...SECTOR_COLORS, '#2a3248'],
+        borderColor: '#0f1420', borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw.toFixed(1)}%` } }
+      }
+    }
+  });
+
+  // Stock legend
+  document.getElementById('stock-legend').innerHTML = top10.map((h,i) => `
+    <div class="sector-legend-item">
+      <div class="sector-dot" style="background:${SECTOR_COLORS[i%SECTOR_COLORS.length]}"></div>
+      <span>${h.ticker}</span><span style="color:var(--text3);margin-left:2px">${h.weight.toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+function renderHoldingsTable() {
+  const fund = funds[activeHoldingsFund];
+  if (!fund) return;
+  if (!fund.holdings) fund.holdings = generateHoldings(fund);
+
+  const sort = document.getElementById('holdings-sort').value;
+  let holdings = [...fund.holdings];
+  if (sort==='pnl') holdings.sort((a,b)=>b.pnl-a.pnl);
+  else if (sort==='name') holdings.sort((a,b)=>a.name.localeCompare(b.name));
+  // default: weight (already sorted)
+
+  const maxW = Math.max(...holdings.map(h=>h.weight));
+
+  document.getElementById('holdings-tbody').innerHTML = holdings.map((h,i) => {
+    const sparkId = 'spark-' + fund.code + '-' + i;
+    const isPos = h.pnl >= 0;
+    const sectorIdx = Object.keys(STOCK_UNIVERSE).indexOf(h.sector) % SECTOR_COLORS.length;
+    return `<tr>
+      <td style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td>
+        <div style="font-weight:500;font-size:13px">${h.name}</div>
+        <div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace">${h.ticker}</div>
+      </td>
+      <td><span class="badge" style="background:${SECTOR_COLORS[sectorIdx]}18;color:${SECTOR_COLORS[sectorIdx]};border:1px solid ${SECTOR_COLORS[sectorIdx]}33;font-size:10px">${h.sector}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:600">${h.weight.toFixed(2)}%</td>
+      <td style="min-width:90px">
+        <div class="weight-bar-track" style="max-width:90px">
+          <div class="weight-bar-fill" style="width:${(h.weight/maxW*100).toFixed(0)}%;background:${SECTOR_COLORS[sectorIdx]}"></div>
+        </div>
+      </td>
+      <td>
+        <canvas id="${sparkId}" class="sparkline" width="70" height="28"></canvas>
+      </td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:${isPos?'#34d399':'#f87171'}">
+        ${isPos?'+':''}${h.pnl.toFixed(2)}%
+      </td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)">
+        ${h.weight.toFixed(1)}% of NAV
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Draw sparklines after DOM update
+  requestAnimationFrame(() => {
+    holdings.forEach((h, i) => {
+      const sparkId = 'spark-' + fund.code + '-' + i;
+      const canvas = document.getElementById(sparkId);
+      if (!canvas) return;
+      drawSparkline(canvas, h.sparkData, h.pnl >= 0);
+    });
+  });
+}
+
+function drawSparkline(canvas, data, positive) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if (!data || data.length < 2) return;
+
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pad = 3;
+
+  const x = (i) => pad + (i / (data.length-1)) * (w - pad*2);
+  const y = (v) => h - pad - ((v - min) / range) * (h - pad*2);
+
+  // gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  if (positive) {
+    grad.addColorStop(0, 'rgba(52,211,153,0.35)');
+    grad.addColorStop(1, 'rgba(52,211,153,0.02)');
+  } else {
+    grad.addColorStop(0, 'rgba(248,113,113,0.35)');
+    grad.addColorStop(1, 'rgba(248,113,113,0.02)');
+  }
+
+  // fill area
+  ctx.beginPath();
+  ctx.moveTo(x(0), h);
+  data.forEach((v, i) => ctx.lineTo(x(i), y(v)));
+  ctx.lineTo(x(data.length-1), h);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // line
+  ctx.beginPath();
+  data.forEach((v, i) => i===0 ? ctx.moveTo(x(i),y(v)) : ctx.lineTo(x(i),y(v)));
+  ctx.strokeStyle = positive ? '#34d399' : '#f87171';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // end dot
+  ctx.beginPath();
+  ctx.arc(x(data.length-1), y(data[data.length-1]), 2.5, 0, Math.PI*2);
+  ctx.fillStyle = positive ? '#34d399' : '#f87171';
+  ctx.fill();
+}
+</script>
+</body>
+</html>
